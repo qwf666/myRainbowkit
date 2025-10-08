@@ -1,6 +1,8 @@
 "use client";
-import React, { useState } from "react";
+import React from "react";
 import { useMyRainbowKit } from "./MyRainbowKitProvider";
+import { useModal } from "../hooks/useModal";
+import { Portal } from "./Portal";
 
 export interface MyConnectButtonProps {
   /**
@@ -28,11 +30,11 @@ export const ConnectButton: React.FC<MyConnectButtonProps> = ({
   showChainInfo = true,
 }) => {
   const { walletState, connectWallet, disconnectWallet, connectors } = useMyRainbowKit();
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { isOpen: isModalOpen, open: openModal, close: closeModal } = useModal();
 
   const handleConnect = async (connectorId: string) => {
     await connectWallet(connectorId);
-    setIsModalOpen(false);
+    closeModal();
   };
 
   const handleDisconnect = async () => {
@@ -74,40 +76,42 @@ export const ConnectButton: React.FC<MyConnectButtonProps> = ({
 
   return (
     <>
-      <button onClick={() => setIsModalOpen(true)} className={`connect-btn ${className}`}>
+      <button onClick={openModal} className={`connect-btn ${className}`}>
         {label || "连接钱包"}
       </button>
 
       {isModalOpen && (
-        <div className="wallet-modal-overlay" onClick={() => setIsModalOpen(false)}>
-          <div className="wallet-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="wallet-modal-header">
-              <h3>选择钱包</h3>
-              <button className="close-btn" onClick={() => setIsModalOpen(false)}>
-                ×
-              </button>
-            </div>
-
-            <div className="wallet-list">
-              {connectors.map((connector) => (
-                <button
-                  key={connector.id}
-                  onClick={() => handleConnect(connector.id)}
-                  className={`wallet-option ${!connector.isInstalled() ? "not-installed" : ""}`}
-                  disabled={!connector.isInstalled()}
-                >
-                  <img src={connector.icon} alt={connector.name} className="wallet-icon" />
-                  <div className="wallet-info">
-                    <span className="wallet-name">{connector.name}</span>
-                    {!connector.isInstalled() && <span className="install-hint">需要安装</span>}
-                  </div>
+        <Portal>
+          <div className="wallet-modal-overlay" onClick={closeModal}>
+            <div className="wallet-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="wallet-modal-header">
+                <h3>选择钱包</h3>
+                <button className="close-btn" onClick={closeModal}>
+                  ×
                 </button>
-              ))}
-            </div>
+              </div>
 
-            {walletState.error && <div className="error-message">{walletState.error}</div>}
+              <div className="wallet-list">
+                {connectors.map((connector) => (
+                  <button
+                    key={connector.id}
+                    onClick={() => handleConnect(connector.id)}
+                    className={`wallet-option ${!connector.isInstalled() ? "not-installed" : ""}`}
+                    disabled={!connector.isInstalled()}
+                  >
+                    <img src={connector.icon} alt={connector.name} className="wallet-icon" />
+                    <div className="wallet-info">
+                      <span className="wallet-name">{connector.name}</span>
+                      {!connector.isInstalled() && <span className="install-hint">需要安装</span>}
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {walletState.error && <div className="error-message">{walletState.error}</div>}
+            </div>
           </div>
-        </div>
+        </Portal>
       )}
 
       <style jsx>{`
@@ -182,20 +186,33 @@ export const ConnectButton: React.FC<MyConnectButtonProps> = ({
           display: flex;
           align-items: center;
           justify-content: center;
-          z-index: 1000;
-          width: 100%;
+          z-index: 9999;
+          width: 100vw;
           height: 100vh;
+          backdrop-filter: blur(4px);
         }
 
         .wallet-modal {
-          margin-top: 50px;
           background: white;
-          border-radius: 12px;
-          padding: 24px;
-          max-width: 400px;
+          border-radius: 16px;
+          padding: 32px;
+          max-width: 480px;
           width: 90%;
-          max-height: 80vh;
+          max-height: 85vh;
           overflow-y: auto;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+          animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+          from {
+            opacity: 0;
+            transform: translateY(-20px) scale(0.95);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
         }
 
         .wallet-modal-header {

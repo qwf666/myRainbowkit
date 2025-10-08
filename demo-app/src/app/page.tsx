@@ -4,6 +4,7 @@ import { ConnectButton, useWallet } from "../lib";
 import { Wallet, Network, Activity, Settings, Zap, Shield, Globe } from "lucide-react";
 import { useState } from "react";
 import Navigation from "@/components/Navigation";
+import { MetaMaskIcon, OKXIcon, PhantomIcon, CoinbaseIcon } from "@/components/WalletIcons";
 
 export default function Home() {
   const { address, isConnected, chainId, balance, formatAddress, getChainName, connectWallet, disconnect } =
@@ -11,10 +12,10 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState("wallet");
 
   const walletOptions = [
-    { id: "metamask", name: "MetaMask", icon: "🦊", color: "from-orange-400 to-orange-600" },
-    { id: "coinbase", name: "Coinbase", icon: "🔵", color: "from-blue-400 to-blue-600" },
-    { id: "phantom", name: "Phantom", icon: "👻", color: "from-purple-400 to-purple-600" },
-    { id: "okx", name: "OKX", icon: "⚫", color: "from-gray-400 to-gray-600" },
+    { id: "metamask", name: "MetaMask", icon: MetaMaskIcon, color: "from-orange-400 to-orange-600" },
+    { id: "okx", name: "OKX", icon: OKXIcon, color: "from-green-500 to-green-700" },
+    { id: "phantom", name: "Phantom", icon: PhantomIcon, color: "from-purple-500 to-purple-700" },
+    { id: "coinbase", name: "Coinbase", icon: CoinbaseIcon, color: "from-blue-400 to-blue-600" },
   ];
 
   const supportedChains = [
@@ -72,20 +73,22 @@ export default function Home() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* 英雄区域 */}
         <section className="text-center mb-12">
-          <h1 className="text-4xl md:text-6xl font-bold mb-6 gradient-text">My RainbowKit 演示</h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+          <h1 className="text-4xl md:text-6xl font-bold mb-6 gradient-text leading-[1.5] md:leading-[1.5]">My RainbowKit 演示</h1>
+          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-[1.5]">
             体验完整的 Web3 钱包连接功能，支持多种钱包和区块链网络
           </p>
 
           {!isConnected && (
-            <div className="flex flex-wrap justify-center gap-4 mb-8">
+            <div className="flex flex-wrap justify-center gap-4 mb-8 w-full">
               {walletOptions.map((wallet) => (
                 <button
                   key={wallet.id}
                   onClick={() => connectWallet(wallet.id)}
-                  className={`wallet-card bg-gradient-to-r ${wallet.color} text-white`}
+                  className={`wallet-card bg-gradient-to-r ${wallet.color} text-white w-[130px]`}
                 >
-                  <span className="text-2xl mb-2 block">{wallet.icon}</span>
+                  <div className="mb-2 flex justify-center">
+                    <wallet.icon />
+                  </div>
                   <span className="font-semibold">{wallet.name}</span>
                 </button>
               ))}
@@ -149,16 +152,16 @@ export default function Home() {
                 {walletOptions.map((wallet) => (
                   <div key={wallet.id} className="wallet-card">
                     <div
-                      className={`w-16 h-16 bg-gradient-to-r ${wallet.color} rounded-xl flex items-center justify-center text-2xl mb-4 mx-auto`}
+                      className={`w-16 h-16 bg-gradient-to-r ${wallet.color} rounded-xl flex items-center justify-center mb-4 mx-auto`}
                     >
-                      {wallet.icon}
+                      <wallet.icon />
                     </div>
                     <h3 className="text-lg font-semibold text-center mb-2">{wallet.name}</h3>
                     <p className="text-gray-600 text-sm text-center">
                       {wallet.id === "metamask" && "最受欢迎的以太坊钱包"}
-                      {wallet.id === "coinbase" && "Coinbase 官方钱包"}
-                      {wallet.id === "phantom" && "Solana 生态钱包"}
                       {wallet.id === "okx" && "多链钱包支持"}
+                      {wallet.id === "phantom" && "Solana 生态钱包"}
+                      {wallet.id === "coinbase" && "Coinbase 官方钱包"}
                     </p>
                   </div>
                 ))}

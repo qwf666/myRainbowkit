@@ -1,4 +1,4 @@
-// File: E:\web3\myRainbowkit\demo-app\src\app\advanced\page.tsx
+// File: /Users/qiweifeng/Desktop/web3/dapps/myRainbowkit/demo-app/src/app/advanced/page.tsx
 import * as entry from '../../../../src/app/advanced/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

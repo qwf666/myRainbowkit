@@ -25,6 +25,56 @@ export interface WalletConnector {
   getBalance?: (address: string) => Promise<string>;
 }
 
+
+// 增强的 Coinbase Wallet 检测函数
+const isCoinbaseWalletInstalled = (): boolean => {
+  if (typeof window === "undefined") return false;
+  
+  const ethereum = (window as any).ethereum;
+  
+  // 方法1: 直接检测 isCoinbaseWallet
+  if (ethereum?.isCoinbaseWallet) {
+    return true;
+  }
+  
+  // 方法2: 检测 isCoinbase
+  if (ethereum?.isCoinbase) {
+    return true;
+  }
+  
+  // 方法3: 检测 coinbaseWalletExtension
+  if ((window as any).coinbaseWalletExtension) {
+    return true;
+  }
+  
+  // 方法4: 在 providers 数组中查找
+  if (Array.isArray(ethereum?.providers)) {
+    const coinbaseProvider = ethereum.providers.find((provider: any) => 
+      provider.isCoinbaseWallet || provider.isCoinbase
+    );
+    if (coinbaseProvider) {
+      return true;
+    }
+  }
+  
+  // 方法5: 检测 Coinbase Wallet 特有的方法
+  if (ethereum && typeof ethereum.request === 'function') {
+    try {
+      // 尝试调用 Coinbase Wallet 特有的方法
+      if (ethereum._metamask || ethereum.isMetaMask) {
+        // 如果同时有 MetaMask，检查是否是 Coinbase Wallet 伪装
+        if (ethereum.selectedAddress && ethereum.chainId) {
+          return true;
+        }
+      }
+    } catch (error) {
+      // 静默处理错误
+    }
+  }
+  
+  return false;
+};
+
 // 检查钱包是否已安装
 const isWalletInstalled = (walletName: string): boolean => {
   if (typeof window === "undefined") return false;
@@ -37,7 +87,8 @@ const isWalletInstalled = (walletName: string): boolean => {
     case "Phantom":
       return !!(window as any).phantom?.ethereum;
     case "Coinbase Wallet":
-      return !!(window as any).ethereum?.isCoinbaseWallet;
+      // 使用增强的检测函数
+      return isCoinbaseWalletInstalled();
     default:
       return false;
   }
@@ -55,7 +106,19 @@ const getWalletProvider = (walletName: string) => {
     case "Phantom":
       return (window as any).phantom?.ethereum;
     case "Coinbase Wallet":
-      return (window as any).ethereum;
+      // 优先查找 Coinbase Wallet 提供者
+      const ethereum = (window as any).ethereum;
+      if (ethereum?.isCoinbaseWallet || ethereum?.isCoinbase) {
+        return ethereum;
+      }
+      // 如果 ethereum 是数组，查找 Coinbase 提供者
+      if (Array.isArray(ethereum?.providers)) {
+        return ethereum.providers.find((provider: any) => 
+          provider.isCoinbaseWallet || provider.isCoinbase
+        );
+      }
+      // 回退到 coinbaseWalletExtension
+      return (window as any).coinbaseWalletExtension || ethereum;
     default:
       return null;
   }
@@ -65,7 +128,7 @@ const getWalletProvider = (walletName: string) => {
 export const createMetaMaskConnector = (): WalletConnector => ({
   id: "metamask",
   name: "MetaMask",
-  icon: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iMTYiIGZpbGw9IiNFMjc2RjEiLz4KPHBhdGggZD0iTTI0LjU1IDQuNUwyMC4xIDguOTVMMjEuNDUgMTAuM0wyNS45IDUuODVMMjQuNTUgNC41WiIgZmlsbD0iI0ZGRiIvPgo8cGF0aCBkPSJNNy40NSA0LjVMMTEuOSA4Ljk1TDEwLjU1IDEwLjNMNi4xIDUuODVMNy40NSA0LjVaIiBmaWxsPSIjRkZGIi8+CjxwYXRoIGQ9Ik0yMC4xIDEwLjNMMjEuNDUgMTEuNjVMMjUuOSA3LjJMMjQuNTUgNS44NUwyMC4xIDEwLjNaIiBmaWxsPSIjRkZGIi8+CjxwYXRoIGQ9Ik0xMS45IDEwLjNMMTAuNTUgMTEuNjVMNi4xIDcuMkw3LjQ1IDUuODVMMTEuOSAxMC4zWiIgZmlsbD0iI0ZGRiIvPgo8cGF0aCBkPSJNMTEuOSAxMS42NUwyMC4xIDExLjY1TDE5LjI1IDEyLjVMMTIuNzUgMTIuNUwxMS45IDExLjY1WiIgZmlsbD0iI0ZGRiIvPgo8L3N2Zz4K",
+  icon: "https://raw.githubusercontent.com/MetaMask/brand-resources/master/SVG/metamask-fox.svg",
   downloadUrl: "https://metamask.io/download/",
   isInstalled: () => isWalletInstalled("MetaMask"),
   connect: async () => {
@@ -124,7 +187,7 @@ export const createMetaMaskConnector = (): WalletConnector => ({
 export const createOKXConnector = (): WalletConnector => ({
   id: "okx",
   name: "OKX Wallet",
-  icon: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iMTYiIGZpbGw9IiMwMDAwMDAiLz4KPHBhdGggZD0iTTE2IDhMMjAgMTJMMTYgMTZMMTIgMTJMMTYgOFoiIGZpbGw9IiNGRkYiLz4KPHBhdGggZD0iTTE2IDE2TDIwIDIwTDE2IDI0TDEyIDIwTDE2IDE2WiIgZmlsbD0iI0ZGRiIvPgo8L3N2Zz4K",
+  icon: "/assets/okx-logo.svg",
   downloadUrl: "https://www.okx.com/web3",
   isInstalled: () => isWalletInstalled("OKX Wallet"),
   connect: async () => {
@@ -181,7 +244,7 @@ export const createOKXConnector = (): WalletConnector => ({
 export const createPhantomConnector = (): WalletConnector => ({
   id: "phantom",
   name: "Phantom",
-  icon: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iMTYiIGZpbGw9IiM1NDJCRUEiLz4KPHBhdGggZD0iTTE2IDhMMjAgMTJMMTYgMTZMMTIgMTJMMTYgOFoiIGZpbGw9IiNGRkYiLz4KPHBhdGggZD0iTTE2IDE2TDIwIDIwTDE2IDI0TDEyIDIwTDE2IDE2WiIgZmlsbD0iI0ZGRiIvPgo8L3N2Zz4K",
+  icon: "/assets/phantom-logo.svg",
   downloadUrl: "https://phantom.app/",
   isInstalled: () => isWalletInstalled("Phantom"),
   connect: async () => {
@@ -238,7 +301,7 @@ export const createPhantomConnector = (): WalletConnector => ({
 export const createCoinbaseConnector = (): WalletConnector => ({
   id: "coinbase",
   name: "Coinbase Wallet",
-  icon: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iMTYiIGZpbGw9IiMwMDUyRkYiLz4KPHBhdGggZD0iTTE2IDhMMjAgMTJMMTYgMTZMMTIgMTJMMTYgOFoiIGZpbGw9IiNGRkYiLz4KPHBhdGggZD0iTTE2IDE2TDIwIDIwTDE2IDI0TDEyIDIwTDE2IDE2WiIgZmlsbD0iI0ZGRiIvPgo8L3N2Zz4K",
+  icon: "https://images.ctfassets.net/q5ulk4bp65r7/3TBS4oVkD1ghowTqVQJlqj/2dfd4ea3b623a7c0d8deb2ff445dee9e/Consumer_Wordmark.svg",
   downloadUrl: "https://www.coinbase.com/wallet",
   isInstalled: () => isWalletInstalled("Coinbase Wallet"),
   connect: async () => {
@@ -346,3 +409,4 @@ export const getSupportedWallets = (): WalletInfo[] => {
     isInstalled: connector.isInstalled(),
   }));
 };
+
