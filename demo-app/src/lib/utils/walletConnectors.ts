@@ -128,7 +128,7 @@ const getWalletProvider = (walletName: string) => {
 export const createMetaMaskConnector = (): WalletConnector => ({
   id: "metamask",
   name: "MetaMask",
-  icon: "https://raw.githubusercontent.com/MetaMask/brand-resources/master/SVG/metamask-fox.svg",
+  icon: "https://images.ctfassets.net/clixtyxoaeas/1ezuBGezqfIeifWdVtwU4c/d970d4cdf13b163efddddd5709164d2e/MetaMask-icon-Fox.svg",
   downloadUrl: "https://metamask.io/download/",
   isInstalled: () => isWalletInstalled("MetaMask"),
   connect: async () => {
@@ -301,7 +301,7 @@ export const createPhantomConnector = (): WalletConnector => ({
 export const createCoinbaseConnector = (): WalletConnector => ({
   id: "coinbase",
   name: "Coinbase Wallet",
-  icon: "https://images.ctfassets.net/q5ulk4bp65r7/3TBS4oVkD1ghowTqVQJlqj/2dfd4ea3b623a7c0d8deb2ff445dee9e/Consumer_Wordmark.svg",
+  icon: "https://www.coinbase.com/assets/sw-cache/a_Ct1dkDsA.png",
   downloadUrl: "https://www.coinbase.com/wallet",
   isInstalled: () => isWalletInstalled("Coinbase Wallet"),
   connect: async () => {
