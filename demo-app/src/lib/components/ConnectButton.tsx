@@ -36,6 +36,7 @@ export const ConnectButton: React.FC<MyConnectButtonProps> = ({
   const [selectedWallet, setSelectedWallet] = useState<string | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
+  
 
   const openWalletModal = () => setActiveModal("wallet");
   const closeWalletModal = () => setActiveModal(null);
@@ -48,7 +49,9 @@ export const ConnectButton: React.FC<MyConnectButtonProps> = ({
     try {
       setIsConnecting(true);
       setConnectionError(null);
+      
       await connectWallet(connectorId);
+      
       closeWalletModal();
       setSelectedWallet(null);
       setIsConnecting(false);
@@ -172,11 +175,11 @@ export const ConnectButton: React.FC<MyConnectButtonProps> = ({
               <span className="text-slate-800 font-semibold text-xs whitespace-nowrap">
                 {formatAddress(walletState.address)}
               </span>
-              {showBalance && walletState.balance && (
+          {showBalance && walletState.balance && (
                 <span className="text-emerald-600 text-xs font-medium">
                   {parseFloat(walletState.balance).toFixed(4)} ETH
                 </span>
-              )}
+          )}
             </div>
             <ChevronDown className="w-4 h-4 text-slate-500 transition-transform duration-200 group-hover:translate-y-0.5" />
           </button>
@@ -326,8 +329,8 @@ export const ConnectButton: React.FC<MyConnectButtonProps> = ({
                       />
                     ) : (
                       <div className="text-3xl">👛</div>
-                    )}
-                  </div>
+          )}
+        </div>
                 </div>
 
                 {/* 账户信息 */}
@@ -357,8 +360,8 @@ export const ConnectButton: React.FC<MyConnectButtonProps> = ({
                   >
                     <LogOut className="w-4 h-4" />
                     <span>断开连接</span>
-                  </button>
-                </div>
+        </button>
+      </div>
               </div>
             </div>
           </Portal>
@@ -415,17 +418,17 @@ export const ConnectButton: React.FC<MyConnectButtonProps> = ({
                   className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors"
                   onClick={closeWalletModal}
                 >
-                  ×
-                </button>
-              </div>
+                ×
+              </button>
+            </div>
 
               <div className="flex">
                 {/* 左侧钱包列表 */}
                 <div className="w-[200px] p-5 pl-4">
                   <div className="space-y-2">
-                    {connectors.map((connector) => (
-                      <button
-                        key={connector.id}
+              {connectors.map((connector) => (
+                <button
+                  key={connector.id}
                         onClick={() => handleWalletSelect(connector.id)}
                         className={`w-full flex items-center gap-3 p-4 rounded-xl cursor-pointer transition-all duration-200 border ${
                           !connector.isInstalled()
@@ -434,12 +437,25 @@ export const ConnectButton: React.FC<MyConnectButtonProps> = ({
                             ? "border-blue-500 bg-blue-50"
                             : "border-gray-200 hover:bg-blue-50 hover:border-blue-300"
                         }`}
-                        disabled={!connector.isInstalled()}
-                      >
+                  disabled={!connector.isInstalled()}
+                >
                         <img src={connector.icon} alt={connector.name} className="w-8 h-8 rounded-lg mr-[20px]" />
                         <div className="flex flex-col items-start">
                           <span className="text-sm font-semibold text-gray-900">{connector.name}</span>
-                          {!connector.isInstalled() && <span className="text-xs text-red-500">需要安装</span>}
+                          {!connector.isInstalled() && (
+                            <div className="flex flex-col">
+                              <span className="text-xs text-red-500">需要安装</span>
+                              <a 
+                                href={connector.downloadUrl} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="text-xs text-blue-500 hover:text-blue-700 underline"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                点击安装
+                              </a>
+                            </div>
+                          )}
                         </div>
                         {selectedWallet === connector.id && (
                           <div className="ml-auto w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
@@ -493,7 +509,7 @@ export const ConnectButton: React.FC<MyConnectButtonProps> = ({
                           className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
                         >
                           重试连接
-                        </button>
+                </button>
                       </div>
                     ) : null}
                   </div>
