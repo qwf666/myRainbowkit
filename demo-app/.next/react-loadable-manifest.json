@@ -1,14 +1,20 @@
 {
-  "../node_modules/.pnpm/viem@2.37.12_bufferutil@4.0.9_typescript@5.9.3_utf-8-validate@5.0.10_zod@4.1.11/node_modules/viem/_esm/actions/public/call.js -> ../../utils/ccip.js": {
-    "id": "../node_modules/.pnpm/viem@2.37.12_bufferutil@4.0.9_typescript@5.9.3_utf-8-validate@5.0.10_zod@4.1.11/node_modules/viem/_esm/actions/public/call.js -> ../../utils/ccip.js",
+  "..\\node_modules\\.pnpm\\next@15.5.4_react-dom@19.2.0_react@19.2.0__react@19.2.0\\node_modules\\next\\dist\\client\\dev\\hot-reloader\\app\\use-websocket.js -> @vercel/turbopack-ecmascript-runtime/browser/dev/hmr-client/hmr-client.ts": {
+    "id": "..\\node_modules\\.pnpm\\next@15.5.4_react-dom@19.2.0_react@19.2.0__react@19.2.0\\node_modules\\next\\dist\\client\\dev\\hot-reloader\\app\\use-websocket.js -> @vercel/turbopack-ecmascript-runtime/browser/dev/hmr-client/hmr-client.ts",
+    "files": [
+      "static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_4_react-dom_19_2_0_react_19_2_0__react_19_2_0_-697393.js"
+    ]
+  },
+  "..\\node_modules\\.pnpm\\viem@2.37.12_bufferutil@4.0_485e9f21142fceef16396315aeb31a27\\node_modules\\viem\\_esm\\actions\\public\\call.js -> ../../utils/ccip.js": {
+    "id": "..\\node_modules\\.pnpm\\viem@2.37.12_bufferutil@4.0_485e9f21142fceef16396315aeb31a27\\node_modules\\viem\\_esm\\actions\\public\\call.js -> ../../utils/ccip.js",
     "files": []
   },
-  "../node_modules/.pnpm/viem@2.37.12_bufferutil@4.0.9_typescript@5.9.3_utf-8-validate@5.0.10_zod@4.1.11/node_modules/viem/_esm/utils/rpc/webSocket.js -> isows": {
-    "id": "../node_modules/.pnpm/viem@2.37.12_bufferutil@4.0.9_typescript@5.9.3_utf-8-validate@5.0.10_zod@4.1.11/node_modules/viem/_esm/utils/rpc/webSocket.js -> isows",
+  "..\\node_modules\\.pnpm\\viem@2.37.12_bufferutil@4.0_485e9f21142fceef16396315aeb31a27\\node_modules\\viem\\_esm\\utils\\rpc\\webSocket.js -> isows": {
+    "id": "..\\node_modules\\.pnpm\\viem@2.37.12_bufferutil@4.0_485e9f21142fceef16396315aeb31a27\\node_modules\\viem\\_esm\\utils\\rpc\\webSocket.js -> isows",
     "files": []
   },
-  "../node_modules/.pnpm/viem@2.37.12_bufferutil@4.0.9_typescript@5.9.3_utf-8-validate@5.0.10_zod@4.1.11/node_modules/viem/_esm/utils/signature/recoverPublicKey.js -> @noble/curves/secp256k1": {
-    "id": "../node_modules/.pnpm/viem@2.37.12_bufferutil@4.0.9_typescript@5.9.3_utf-8-validate@5.0.10_zod@4.1.11/node_modules/viem/_esm/utils/signature/recoverPublicKey.js -> @noble/curves/secp256k1",
+  "..\\node_modules\\.pnpm\\viem@2.37.12_bufferutil@4.0_485e9f21142fceef16396315aeb31a27\\node_modules\\viem\\_esm\\utils\\signature\\recoverPublicKey.js -> @noble/curves/secp256k1": {
+    "id": "..\\node_modules\\.pnpm\\viem@2.37.12_bufferutil@4.0_485e9f21142fceef16396315aeb31a27\\node_modules\\viem\\_esm\\utils\\signature\\recoverPublicKey.js -> @noble/curves/secp256k1",
     "files": []
   }
 }

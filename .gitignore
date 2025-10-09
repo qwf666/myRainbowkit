@@ -8,6 +8,9 @@ yarn-error.log*
 dist/
 build/
 
+# Nuxt.js build / generate output
+.nuxt
+
 # Environment variables
 .env
 .env.local

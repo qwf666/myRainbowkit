@@ -45,6 +45,78 @@ export const MyRainbowKitProvider: React.FC<MyRainbowKitProviderProps> = ({
 
   const connectors = createWalletConnectors();
 
+  // 本地存储键名
+  const STORAGE_KEY = 'my-rainbowkit-wallet-state';
+
+  // 保存钱包状态到本地存储
+  const saveWalletState = useCallback((state: WalletState) => {
+    if (typeof window !== 'undefined') {
+      try {
+        const stateToSave = {
+          isConnected: state.isConnected,
+          address: state.address,
+          chainId: state.chainId,
+          connectorId: state.connector?.id,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+      } catch (error) {
+        console.warn('Failed to save wallet state:', error);
+      }
+    }
+  }, []);
+
+  // 从本地存储恢复钱包状态
+  const restoreWalletState = useCallback(async () => {
+    if (typeof window === 'undefined') return;
+
+    try {
+      const savedState = localStorage.getItem(STORAGE_KEY);
+      if (!savedState) return;
+
+      const parsedState = JSON.parse(savedState);
+      if (!parsedState.isConnected || !parsedState.connectorId) return;
+
+      const connector = connectors.find(c => c.id === parsedState.connectorId);
+      if (!connector || !connector.isInstalled()) return;
+
+      // 尝试重新连接
+      try {
+        const result = await connector.connect();
+        if (result.address === parsedState.address) {
+          setWalletState({
+            isConnected: true,
+            address: result.address,
+            chainId: result.chainId,
+            connector,
+            error: undefined,
+          });
+
+          // 获取余额
+          if (connector.getBalance) {
+            try {
+              const balance = await connector.getBalance(result.address);
+              setWalletState(prev => ({ ...prev, balance }));
+            } catch (error) {
+              console.warn('Failed to get balance on restore:', error);
+            }
+          }
+        }
+      } catch (error) {
+        console.warn('Failed to restore wallet connection:', error);
+        // 清除无效的存储状态
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch (error) {
+      console.warn('Failed to parse saved wallet state:', error);
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  }, [connectors]);
+
+  // 页面加载时恢复连接状态
+  useEffect(() => {
+    restoreWalletState();
+  }, [restoreWalletState]);
+
   // 连接钱包
   const connectWallet = useCallback(
     async (connectorId: string) => {
@@ -62,19 +134,24 @@ export const MyRainbowKitProvider: React.FC<MyRainbowKitProviderProps> = ({
 
         const result = await connector.connect();
 
-        setWalletState({
+        const newState = {
           isConnected: true,
           address: result.address,
           chainId: result.chainId,
           connector,
           error: undefined,
-        });
+        };
+        
+        setWalletState(newState);
+        saveWalletState(newState);
 
         // 获取余额
         if (connector.getBalance) {
           try {
             const balance = await connector.getBalance(result.address);
-            setWalletState((prev) => ({ ...prev, balance }));
+            const updatedState = { ...newState, balance };
+            setWalletState(updatedState);
+            saveWalletState(updatedState);
           } catch (error) {
             console.warn("Failed to get balance:", error);
           }
@@ -96,13 +173,18 @@ export const MyRainbowKitProvider: React.FC<MyRainbowKitProviderProps> = ({
         await walletState.connector.disconnect();
       }
 
-      setWalletState({
-        isConnected: false,
-      });
+      const newState = { isConnected: false };
+      setWalletState(newState);
+      saveWalletState(newState);
+      
+      // 清除本地存储
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(STORAGE_KEY);
+      }
     } catch (error: any) {
       console.error("Failed to disconnect wallet:", error);
     }
-  }, [walletState.connector]);
+  }, [walletState.connector, saveWalletState]);
 
   // 切换链
   const switchChain = useCallback(
@@ -114,11 +196,13 @@ export const MyRainbowKitProvider: React.FC<MyRainbowKitProviderProps> = ({
 
         await walletState.connector.switchChain(chainId);
 
-        setWalletState((prev) => ({
-          ...prev,
+        const updatedState = {
+          ...walletState,
           chainId,
           error: undefined,
-        }));
+        };
+        setWalletState(updatedState);
+        saveWalletState(updatedState);
       } catch (error: any) {
         setWalletState((prev) => ({
           ...prev,
@@ -149,14 +233,21 @@ export const MyRainbowKitProvider: React.FC<MyRainbowKitProviderProps> = ({
 
     const handleAccountsChanged = (accounts: string[]) => {
       if (accounts.length === 0) {
-        setWalletState({ isConnected: false });
+        const newState = { isConnected: false };
+        setWalletState(newState);
+        saveWalletState(newState);
+        localStorage.removeItem(STORAGE_KEY);
       } else if (accounts[0] !== walletState.address) {
-        setWalletState((prev) => ({ ...prev, address: accounts[0] }));
+        const updatedState = { ...walletState, address: accounts[0] };
+        setWalletState(updatedState);
+        saveWalletState(updatedState);
       }
     };
 
     const handleChainChanged = (chainId: string) => {
-      setWalletState((prev) => ({ ...prev, chainId: parseInt(chainId, 16) }));
+      const updatedState = { ...walletState, chainId: parseInt(chainId, 16) };
+      setWalletState(updatedState);
+      saveWalletState(updatedState);
     };
 
     // 监听事件
