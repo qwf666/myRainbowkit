@@ -127,7 +127,7 @@ export default function Home() {
             { id: "wallet", label: "钱包连接", icon: Wallet },
             { id: "chains", label: "支持链", icon: Network },
             { id: "features", label: "功能特性", icon: Activity },
-            { id: "demo", label: "功能演示", icon: Settings },
+            // { id: "demo", label: "功能演示", icon: Settings },
           ].map((tab) => (
             <button
               key={tab.id}

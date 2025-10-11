@@ -10,7 +10,7 @@ export default function Navigation() {
 
   const navItems = [
     { href: "/", label: "首页", icon: Home },
-    { href: "/advanced", label: "高级功能", icon: Settings },
+    // { href: "/advanced", label: "高级功能", icon: Settings },
   ];
 
   return (
