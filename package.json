@@ -1,62 +1,32 @@
 {
-  "name": "my-rainbowkit",
+  "name": "my-rainbowkit-demo",
   "version": "1.0.0",
-  "description": "自定义 RainbowKit 钱包连接组件，支持 MetaMask、OKX Wallet、Phantom 和 Coinbase Wallet",
-  "main": "dist/index.js",
-  "module": "dist/index.esm.js",
-  "types": "dist/index.d.ts",
-  "files": [
-    "dist"
-  ],
+  "description": "My RainbowKit 完整功能演示应用",
+  "private": true,
   "scripts": {
-    "build": "node scripts/build.js",
-    "dev": "rollup -c -w",
-    "type-check": "tsc --noEmit",
-    "prepublishOnly": "npm run build",
-    "demo": "echo '打开 demo/simple.html 查看演示'",
-    "clean": "rimraf dist coverage"
-  },
-  "keywords": [
-    "rainbowkit",
-    "wallet",
-    "web3",
-    "ethereum",
-    "metamask",
-    "phantom",
-    "coinbase",
-    "okx"
-  ],
-  "author": "Your Name",
-  "license": "MIT",
-  "peerDependencies": {
-    "react": ">=16.8.0",
-    "react-dom": ">=16.8.0"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
   },
   "dependencies": {
-    "viem": "^2.37.8"
+    "next": "^15.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "viem": "^2.37.8",
+    "lucide-react": "^0.544.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
-    "@rollup/plugin-commonjs": "^28.0.1",
-    "@rollup/plugin-node-resolve": "^15.2.3",
-    "@rollup/plugin-typescript": "^12.1.0",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@typescript-eslint/eslint-plugin": "^8.15.0",
-    "@typescript-eslint/parser": "^8.15.0",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.1.0",
-    "@testing-library/user-event": "^14.5.2",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "autoprefixer": "^10.4.20",
     "eslint": "^9.15.0",
-    "eslint-plugin-react": "^7.37.2",
-    "eslint-plugin-react-hooks": "^5.0.0",
-    "identity-obj-proxy": "^3.0.0",
-    "jest": "^29.7.0",
-    "jest-environment-jsdom": "^29.7.0",
-    "rollup": "^4.28.1",
-    "rimraf": "^5.0.5",
-    "rollup-plugin-dts": "^6.1.1",
-    "rollup-plugin-peer-deps-external": "^2.2.4",
-    "ts-jest": "^29.2.5",
+    "eslint-config-next": "15.5.4",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15",
     "typescript": "^5.7.2"
   }
 }
